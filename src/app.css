@@ -75,7 +75,7 @@ html {
 #namebuttons{
   display:flex;
   flex: row;
-  gap: clamp(5px, 1vw, 9px);
+  gap: clamp(5px, 1vw, 8.5px);
 }
 
 main {

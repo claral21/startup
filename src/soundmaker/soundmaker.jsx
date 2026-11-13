@@ -86,9 +86,6 @@ const pickRandom = (list) => list[Math.floor(Math.random() * list.length)];
     setcurrentSound(pick.soundpath);
     setSoundName(pick.soundname);
     setsoundnameInput(pick.soundname);
-    // if (!savedSounds.includes(pick.soundname)){
-    // setSavedSounds([...savedSounds, pick.soundname]);  // add the name to the list if it's not there
-    // }
   }
 
   function chooseSound(e) {
