@@ -75,21 +75,22 @@ const verifyAuth = async (req, res, next) => {
   }
 };
 
-// GetSounds // THIS IS NOT DONE
+// GetSounds // This is done I think
 apiRouter.get('/sounds', verifyAuth, async (req, res) => {
   const sounds = await DB.getUserSounds();
-  res.send(soundsmap.get(req.user.username) ?? []);
+  res.send(sounds);
 });
 
-// SubmitSounds // I think this one's done too
-apiRouter.post('/sounds', verifyAuth, (req, res) => {
+// SubmitSounds // NOT DONE EITHER
+apiRouter.post('/sounds', verifyAuth, async (req, res) => {
   const { soundname, soundpath } = req.body;
-  const added = updateSounds(soundname, soundpath, req.user.username);
+  const { sounds, added } = await updateSounds(soundname, soundpath, req.user.username);
   if (!added) {
     res.status(409).send({ msg: 'Name Already Used' });
     return;
   }
-  res.send(soundsmap.get(req.user.username));
+//   res.send(soundsmap.get(req.user.username));
+    res.send(sounds);
 });
 
 // Default error handler
@@ -104,25 +105,27 @@ app.use((_req, res) => {
 
 // updateScores considers a new score for inclusion in the high scores.
 function updateSounds(newSoundname, soundfile, currentuser) {
-  let found = false;
+//   let found = false;
   //   key: "Clara",
   //   value: [{soundname: "Ducky" soundpath: "/ducky.m4a"}, {soundname: "Rattle" soundpath: "/rattle.m4a"}]
   //   }
   // for the current user's sounds, if the sound name is found, don't add
-  const currentsoundlist = soundsmap.get(currentuser) ?? [];
-  for (const soundobject of currentsoundlist) {
-    if (newSoundname == soundobject.soundname) {
-        found = true
-        // res.status(409).send({ msg: 'Name Already Used' });
-        return false;
-    }
-  }
-  if (!found) {
-    const newsound = { soundname: newSoundname, soundpath: soundfile };
-    const updatedsoundlist = [...currentsoundlist, newsound]; 
-    soundsmap.set(currentuser, updatedsoundlist)
-  }
-  return true;
+//   const currentsoundlist = soundsmap.get(currentuser) ?? [];
+//   for (const soundobject of currentsoundlist) {
+//     if (newSoundname == soundobject.soundname) {
+//         found = true
+//         // res.status(409).send({ msg: 'Name Already Used' });
+//         return sounds, false;
+//     }
+//   }
+//   if (!found) {
+//     const newsound = {user: currentuser, soundname: newSoundname, soundpath: soundfile };
+//     const updatedsoundlist = [...currentsoundlist, newsound]; 
+//     soundsmap.set(currentuser, updatedsoundlist)
+//   }
+//   return sounds, true;
+    const { sounds, blue } = DB.getUserSounds(newSoundname, soundfile, currentuser);
+    return sounds, blue;
 }
 
 async function createUser(username, password) {

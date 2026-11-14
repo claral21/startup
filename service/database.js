@@ -42,14 +42,29 @@ async function addSound(sound) {
   return soundCollection.insertOne(sound);
 }
 
-function getUserSounds() {
-  const query = { score: { $gt: 0, $lt: 900 } };
-  const options = {
-    sort: { score: -1 },
-    limit: 10,
-  };
-  const cursor = scoreCollection.find(query, options);
-  return cursor.toArray();
+function getUserSounds(newSoundname, soundfile, currentuser) {
+  let found = false;
+  //   key: "Clara",
+  //   value: [{soundname: "Ducky" soundpath: "/ducky.m4a"}, {soundname: "Rattle" soundpath: "/rattle.m4a"}]
+  //   }
+  // for the current user's sounds, if the sound name is found, don't add
+  const query = { user: { currentuser } };
+  const currentsoundlist = soundsCollection.find(query).toArray();
+  for (const soundobject of currentsoundlist) {
+    if (newSoundname == soundobject.soundname) {
+        found = true
+        // res.status(409).send({ msg: 'Name Already Used' });
+        return currentsoundlist, false;
+    }
+  }
+  if (!found) {
+    const newsound = {user: currentuser, soundname: newSoundname, soundpath: soundfile };
+    // const updatedsoundlist = [...currentsoundlist, newsound]; 
+    // soundsmap.set(currentuser, updatedsoundlist)
+    soundsCollection.insertOne(newsound);
+    const newsoundlist = soundsCollection.find(query).toArray();
+    return newsoundlist, true;
+  }
 }
 
 module.exports = {
