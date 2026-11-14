@@ -33,12 +33,19 @@ export function Soundmaker({user}) {
       { soundname: 'Rattle', soundpath: '/rattle.m4a' },
     ];
 
-  React.useEffect(() => { // this should make the saved sounds list start where it left off
-    fetch('/api/sounds')
-      .then((response) => response.json())
-      .then((list) => setSavedSounds(list));
+  React.useEffect(() => { // makes the saved sounds list start where it left off
+  async function loadSounds() {
+    try {
+      const response = await fetch('/api/sounds');
+      if (response.ok) {
+        setSavedSounds(await response.json());
+      }
+    } catch (error) {
+      console.error('Could not load saved sounds:', error);
+    }
+  }
+    loadSounds();
   }, []);
-
   async function saveSound() {
   if (!soundnameInput) return; // ignore an empty name
   try {

@@ -39,32 +39,32 @@ async function updateUserRemoveAuth(user) {
 }
 
 async function addSound(sound) {
-  return soundCollection.insertOne(sound);
+  return soundsCollection.insertOne(sound);
 }
 
-function getUserSounds(newSoundname, soundfile, currentuser) {
+async function getUserSounds(newSoundname, soundfile, currentuser) {
   let found = false;
-  //   key: "Clara",
-  //   value: [{soundname: "Ducky" soundpath: "/ducky.m4a"}, {soundname: "Rattle" soundpath: "/rattle.m4a"}]
-  //   }
   // for the current user's sounds, if the sound name is found, don't add
-  const query = { user: { currentuser } };
-  const currentsoundlist = soundsCollection.find(query).toArray();
+  const query = { user: currentuser };
+  const currentsoundlist = await soundsCollection.find(query).toArray();
   for (const soundobject of currentsoundlist) {
     if (newSoundname == soundobject.soundname) {
         found = true
-        // res.status(409).send({ msg: 'Name Already Used' });
-        return currentsoundlist, false;
+        return { sounds: currentsoundlist, added: false };;
     }
   }
   if (!found) {
-    const newsound = {user: currentuser, soundname: newSoundname, soundpath: soundfile };
-    // const updatedsoundlist = [...currentsoundlist, newsound]; 
-    // soundsmap.set(currentuser, updatedsoundlist)
-    soundsCollection.insertOne(newsound);
-    const newsoundlist = soundsCollection.find(query).toArray();
-    return newsoundlist, true;
+    const newsound = { user: currentuser, soundname: newSoundname, soundpath: soundfile };
+    await soundsCollection.insertOne(newsound);
+    const newsoundlist = await soundsCollection.find(query).toArray();
+    return { sounds: newsoundlist, added: true };
   }
+}
+
+async function getOnlyUserSounds(currentuser) {
+  const query = { user: currentuser };
+  const currentsoundlist = await soundsCollection.find(query).toArray();
+  return currentsoundlist;
 }
 
 module.exports = {
@@ -75,4 +75,5 @@ module.exports = {
   updateUserRemoveAuth,
   addSound,
   getUserSounds,
+  getOnlyUserSounds,
 };

@@ -7,10 +7,6 @@ const DB = require('./database.js');
 
 const authCookieName = 'token';
 
-// The users are saved in memory and disappear whenever the service is restarted.
-let users = [];
-const soundsmap = new Map();
-
 // The service port. In production the front-end code is statically hosted by the service on the same port.
 const port = process.argv.length > 2 ? process.argv[2] : 4000;
 
@@ -77,7 +73,8 @@ const verifyAuth = async (req, res, next) => {
 
 // GetSounds // This is done I think
 apiRouter.get('/sounds', verifyAuth, async (req, res) => {
-  const sounds = await DB.getUserSounds();
+  const currentuser = req.user.username;
+  const sounds = await DB.getOnlyUserSounds(currentuser);
   res.send(sounds);
 });
 
@@ -104,28 +101,8 @@ app.use((_req, res) => {
 });
 
 // updateScores considers a new score for inclusion in the high scores.
-function updateSounds(newSoundname, soundfile, currentuser) {
-//   let found = false;
-  //   key: "Clara",
-  //   value: [{soundname: "Ducky" soundpath: "/ducky.m4a"}, {soundname: "Rattle" soundpath: "/rattle.m4a"}]
-  //   }
-  // for the current user's sounds, if the sound name is found, don't add
-//   const currentsoundlist = soundsmap.get(currentuser) ?? [];
-//   for (const soundobject of currentsoundlist) {
-//     if (newSoundname == soundobject.soundname) {
-//         found = true
-//         // res.status(409).send({ msg: 'Name Already Used' });
-//         return sounds, false;
-//     }
-//   }
-//   if (!found) {
-//     const newsound = {user: currentuser, soundname: newSoundname, soundpath: soundfile };
-//     const updatedsoundlist = [...currentsoundlist, newsound]; 
-//     soundsmap.set(currentuser, updatedsoundlist)
-//   }
-//   return sounds, true;
-    const { sounds, blue } = DB.getUserSounds(newSoundname, soundfile, currentuser);
-    return sounds, blue;
+async function updateSounds(newSoundname, soundfile, currentuser) {
+    return await DB.getUserSounds(newSoundname, soundfile, currentuser);
 }
 
 async function createUser(username, password) {
@@ -136,7 +113,7 @@ async function createUser(username, password) {
     password: passwordHash,
     token: uuid.v4(),
   };
-  users.push(user);
+  await DB.addUser(user);
 
   return user;
 }
@@ -144,7 +121,10 @@ async function createUser(username, password) {
 async function findUser(field, value) {
   if (!value) return null;
 
-  return users.find((u) => u[field] === value);
+  if (field === 'token') {
+    return DB.getUserByToken(value);
+  }
+  return DB.getUser(value);
 }
 
 // setAuthCookie in the HTTP response
