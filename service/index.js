@@ -137,6 +137,21 @@ function setAuthCookie(res, authToken) {
   });
 }
 
+// GetGenre: gets a name suggestion from the Genrenator API
+apiRouter.get('/genre', verifyAuth, async (_req, res) => {
+  try {
+    const response = await fetch('https://binaryjazz.us/wp-json/genrenator/v1/genre/');
+    if (!response.ok) {
+      res.status(502).send({ msg: 'Name service unavailable' });
+      return;
+    }
+    const genre = await response.json();
+    res.send({ genre: genre });
+  } catch (error) {
+    res.status(502).send({ msg: 'Name service unavailable' });
+  }
+});
+
 app.listen(port, () => {
   console.log(`Listening on port ${port}`);
 });

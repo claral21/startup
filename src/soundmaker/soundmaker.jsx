@@ -11,10 +11,10 @@ export function Soundmaker({user}) {
   { id: 3, name: 'Elaina', sound: 'Swish' },]);
   const [playing, setPlaying] = React.useState(false);
   const [tempo, setTempo] = React.useState(60);   // beats per minute, default 60
-  const [soundnameInput, setsoundnameInput] = React.useState(""); // This is a placeholder for the usermade sound names for when we have a database
+  const [soundnameInput, setsoundnameInput] = React.useState(""); // the text in the sound name box
   const [currentsound, setcurrentSound] = React.useState("/bottle.m4a");
-  const [soundName, setSoundName] = React.useState('Bottle');
-  const [savedSounds, setSavedSounds] = React.useState(['Bottle']);
+  const [soundName, setSoundName] = React.useState('');
+  const [savedSounds, setSavedSounds] = React.useState([]); // list of { soundname, soundpath } from the database
   const sounds = [ // Placeholder for getting the sounds from storage because audio files are big
       { soundname: 'Snap', soundpath: '/Snap.m4a' },
       { soundname: 'Simon4', soundpath: '/button-bottom-left.mp3' },
@@ -103,13 +103,15 @@ const pickRandom = (list) => list[Math.floor(Math.random() * list.length)];
   }
 }
 
+  // THIS IS MY 3rd PARTY API WOOO (now called through my own backend)
   async function getNameSuggestion() {
     try {
-      const response = await fetch('https://binaryjazz.us/wp-json/genrenator/v1/genre/');
-      const genre = await response.json();
-      setsoundnameInput(genre);   // fills the name box with the suggestion
+      const response = await fetch('/api/genre');
+      if (!response.ok) throw new Error(`Status ${response.status}`);
+      const data = await response.json();
+      setsoundnameInput(data.genre);   // fills the name box with the suggestion
     } catch (error) {
-      setsoundnameInput({user});
+      setsoundnameInput(user);         // fall back to the username
       console.error('Could not load a name suggestion:', error);
     }
   }
