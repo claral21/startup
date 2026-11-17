@@ -4,6 +4,7 @@ const express = require('express');
 const uuid = require('uuid');
 const app = express();
 const DB = require('./database.js');
+const Storage = require('./storage.js');
 
 const authCookieName = 'token';
 
@@ -88,6 +89,51 @@ apiRouter.post('/sounds', verifyAuth, async (req, res) => {
   }
 //   res.send(soundsmap.get(req.user.username));
     res.send(sounds);
+});
+
+// UploadSound: saves a recorded audio file to the S3 bucket and its name/path to the database
+// express.raw lets this one endpoint receive the audio bytes (capped at 1 MB)
+apiRouter.post('/sounds/upload', verifyAuth, express.raw({ type: 'audio/*', limit: '1mb' }), async (req, res) => {
+  const soundname = req.query.soundname;
+  if (!soundname || !Buffer.isBuffer(req.body) || req.body.length === 0) {
+    res.status(400).send({ msg: 'Missing sound name or recording' });
+    return;
+  }
+
+  try {
+    const username = req.user.username;
+    const existing = await DB.getOnlyUserSounds(username);
+    if (existing.some((s) => s.soundname === soundname)) {
+      res.status(409).send({ msg: 'Name Already Used' });
+      return;
+    }
+
+    const fileId = uuid.v4();   // random file name, so two users can't overwrite each other
+    await Storage.uploadFile(fileId, req.body, req.get('content-type'));
+    await DB.addSound({ user: username, soundname: soundname, soundpath: `/api/audio/${fileId}` });
+
+    res.send(await DB.getOnlyUserSounds(username));
+  } catch (error) {
+    res.status(500).send({ msg: 'Could not save the sound' });
+  }
+});
+
+// GetAudio: sends a sound file from the private bucket to a logged-in user
+apiRouter.get('/audio/:fileId', verifyAuth, async (req, res) => {
+  const { fileId } = req.params;
+  if (!/^[0-9a-f-]{36}$/.test(fileId)) {   // only accept the random ids we create
+    res.status(400).send({ msg: 'Bad file name' });
+    return;
+  }
+
+  try {
+    const { bytes, contentType } = await Storage.getFile(fileId);
+    res.set('Content-Type', contentType);
+    res.set('Cache-Control', 'private, max-age=31536000, immutable');   // the file never changes, so the browser can keep it
+    res.send(Buffer.from(bytes));
+  } catch (error) {
+    res.status(404).send({ msg: 'Sound not found' });
+  }
 });
 
 // Default error handler

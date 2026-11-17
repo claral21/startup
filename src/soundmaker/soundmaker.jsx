@@ -15,6 +15,8 @@ export function Soundmaker({user}) {
   const [currentsound, setcurrentSound] = React.useState("/bottle.m4a");
   const [soundName, setSoundName] = React.useState('');
   const [savedSounds, setSavedSounds] = React.useState([]); // list of { soundname, soundpath } from the database
+  const [recording, setRecording] = React.useState(false);     // true while the microphone is recording
+  const [recordedBlob, setRecordedBlob] = React.useState(null); // the audio file of a new recording (null if the current sound isn't a new recording)
   const sounds = [ // Placeholder for getting the sounds from storage because audio files are big
       { soundname: 'Snap', soundpath: '/Snap.m4a' },
       { soundname: 'Simon4', soundpath: '/button-bottom-left.mp3' },
@@ -49,11 +51,22 @@ export function Soundmaker({user}) {
   async function saveSound() {
   if (!soundnameInput) return; // ignore an empty name
   try {
-    const response = await fetch('/api/sounds', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ soundname: soundnameInput, soundpath: currentsound }),
-    });
+    let response;
+    if (recordedBlob) {
+      // a new recording: send the audio file itself, with the name in the URL
+      response = await fetch(`/api/sounds/upload?soundname=${encodeURIComponent(soundnameInput)}`, {
+        method: 'POST',
+        headers: { 'content-type': recordedBlob.type },
+        body: recordedBlob,
+      });
+    } else {
+      // a sound that already has a path: just save the name and path
+      response = await fetch('/api/sounds', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ soundname: soundnameInput, soundpath: currentsound }),
+      });
+    }
     if (response.ok) {
       setSavedSounds(await response.json());
       updatesoundtable(user, soundnameInput);
@@ -67,6 +80,31 @@ export function Soundmaker({user}) {
     setDisplayError('⚠ Error: could not reach the server');
   }
 }
+
+  async function recordSound() { // records from the microphone for 1 second
+    if (recording) return;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream);
+      const chunks = [];
+
+      recorder.ondataavailable = (e) => chunks.push(e.data);
+      recorder.onstop = () => {
+        stream.getTracks().forEach((track) => track.stop());   // turns the microphone off
+        const blob = new Blob(chunks, { type: recorder.mimeType });
+        setRecordedBlob(blob);
+        setcurrentSound(URL.createObjectURL(blob));   // a temporary local url the metronome can play
+        setSoundName('');
+        setRecording(false);
+      };
+
+      recorder.start();
+      setRecording(true);
+      setTimeout(() => recorder.stop(), 1000);   // 1 second maximum
+    } catch (error) {
+      setDisplayError('⚠ Error: could not use the microphone');
+    }
+  }
 
 const fakeUsers = ['Eich', 'Pat', 'Robin', 'Taylor'];
 const fakeSounds = ['Chickens', 'Thud', 'Whack', 'Scrape'];
@@ -91,6 +129,7 @@ const pickRandom = (list) => list[Math.floor(Math.random() * list.length)];
   function generateSound() { // this doesn't save the sound anymore
     const pick = sounds[Math.floor(Math.random() * sounds.length)];
     setcurrentSound(pick.soundpath);
+    setRecordedBlob(null);   // no longer a new recording
     setSoundName(pick.soundname);
     setsoundnameInput(pick.soundname);
   }
@@ -100,6 +139,7 @@ const pickRandom = (list) => list[Math.floor(Math.random() * list.length)];
   if (match) {
     setSoundName(match.soundname);
     setcurrentSound(match.soundpath);
+    setRecordedBlob(null);   // no longer a new recording
   }
 }
 
@@ -153,6 +193,11 @@ const pickRandom = (list) => list[Math.floor(Math.random() * list.length)];
       <form id="soundmaker_buttons">
             <div>
                 <audio controls src={currentsound}>Filler Audio</audio>
+            </div>
+            <div>
+                <button type="button" onClick={recordSound} disabled={recording}>
+                  {recording ? 'Recording...' : 'Record 1 Second Sound'}
+                </button>
             </div>
             <div>
                 <label htmlFor="number">Tempo: </label>
