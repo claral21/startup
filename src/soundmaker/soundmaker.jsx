@@ -199,7 +199,7 @@ const pickRandom = (list) => list[Math.floor(Math.random() * list.length)];
             </div>
             <div>
                 <button type="button" onClick={recordSound} disabled={recording}>
-                  {recording ? 'Recording...' : 'Record 1 Second Sound'}
+                  {recording ? 'Recording...' : 'Record'}
                 </button>
             </div>
             <div>
