@@ -332,7 +332,7 @@ button:hover {
   width: 9px;
   height: var(--hand-length);
   margin-left: -3px;                     /* centers the hand on the pivot */
-  background-color: rgb(68, 67, 67);
+  background-color: rgb(104, 104, 104);
   border-radius: 3px;
   transform-origin: bottom center;       /* swings around its bottom end */
 }
@@ -347,7 +347,7 @@ button:hover {
   height: 12px;
   margin-left: -9px;
   background-color: rgb(216, 168, 64);
-  border: 1px solid rgb(68, 67, 67);
+  border: 1px solid rgb(216, 168, 64);
   border-radius: 2px;
 }
 

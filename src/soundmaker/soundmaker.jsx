@@ -12,7 +12,7 @@ export function Soundmaker({user}) {
   const [playing, setPlaying] = React.useState(false);
   const [tempo, setTempo] = React.useState(60);   // beats per minute, default 60
   const [soundnameInput, setsoundnameInput] = React.useState(""); // the text in the sound name box
-  const [currentsound, setcurrentSound] = React.useState("/bottle.m4a");
+  const [currentsound, setcurrentSound] = React.useState("/Snap.m4a");
   const [soundName, setSoundName] = React.useState('');
   const [savedSounds, setSavedSounds] = React.useState([]); // list of { soundname, soundpath } from the database
   const [recording, setRecording] = React.useState(false);     // true while the microphone is recording
@@ -236,7 +236,7 @@ const pickRandom = (list) => list[Math.floor(Math.random() * list.length)];
         </form>
         <div id="metronome_container2">
         <div className="metronome_wrapper">
-          <img src="/metronome_icon2.png" alt="MetronomeIMG" width="300"/>
+          <img src="/metronome_3_transparent.png" alt="MetronomeIMG" width="300"/>
           <div
             key={`${beatSeconds}-${currentsound}`}  /* restarts the swing whenever the sound timer restarts, so they stay in step */
             className={`metronome_hand ${playing && tempo ? 'swinging' : ''}`}
