@@ -167,6 +167,9 @@ const pickRandom = (list) => list[Math.floor(Math.random() * list.length)];
   return () => clearInterval(id);   // cleanup: stop the timer
   }, [playing, tempo, currentsound]);
 
+  // seconds per beat, used to time the metronome animation (same 10-150 limit as the sound timer)
+  const beatSeconds = 60 / Math.min(150, Math.max(10, tempo || 60));
+
   return (
     <main className="soundmaker_body">
       <h3 className="custom_font">
@@ -232,7 +235,14 @@ const pickRandom = (list) => list[Math.floor(Math.random() * list.length)];
           </select>      
         </form>
         <div id="metronome_container2">
-        <img src="/metronome_icon2.png" alt="MetronomeIMG" width="300"/>
+        <div className="metronome_wrapper">
+          <img src="/metronome_icon2.png" alt="MetronomeIMG" width="300"/>
+          <div
+            key={`${beatSeconds}-${currentsound}`}  /* restarts the swing whenever the sound timer restarts, so they stay in step */
+            className={`metronome_hand ${playing && tempo ? 'swinging' : ''}`}
+            style={{ animationDuration: `${beatSeconds}s` }}
+          />
+        </div>
         </div>
         </div>
         <MessageDialog message={displayError} onHide={() => setDisplayError(null)} />

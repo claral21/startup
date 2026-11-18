@@ -308,3 +308,55 @@ button:hover {
     gap: 3dvh;
   }
 }
+
+/* ---------- Animated metronome hand ---------- */
+.metronome_wrapper {
+  position: relative;          /* lets the hand sit on top of the image */
+  width: 300px;                /* same as the image width */
+
+  /* Adjust these three numbers to line the hand up with your picture */
+  --pivot-x: 49.5%;              /* where the hand pivots, from the left edge of the image */
+  --pivot-y: 67%;              /* where the hand pivots, from the top edge of the image */
+  --hand-length: 40%;          /* how tall the hand is, as a percent of the image height */
+  --swing: 25deg;              /* how far it swings to each side */
+}
+
+.metronome_wrapper img {
+  display: block;              /* removes the tiny gap that an inline image leaves underneath */
+}
+
+.metronome_hand {
+  position: absolute;
+  left: var(--pivot-x);
+  bottom: calc(100% - var(--pivot-y));   /* the bottom end of the hand sits on the pivot point */
+  width: 9px;
+  height: var(--hand-length);
+  margin-left: -3px;                     /* centers the hand on the pivot */
+  background-color: rgb(68, 67, 67);
+  border-radius: 3px;
+  transform-origin: bottom center;       /* swings around its bottom end */
+}
+
+/* the sliding weight on the hand */
+.metronome_hand::after {
+  content: '';
+  position: absolute;
+  top: 20%;
+  left: 50%;
+  width: 18px;
+  height: 12px;
+  margin-left: -9px;
+  background-color: rgb(216, 168, 64);
+  border: 1px solid rgb(68, 67, 67);
+  border-radius: 2px;
+}
+
+/* One swing from one side to the other = one beat (the duration is set in the JSX) */
+.metronome_hand.swinging {
+  animation: metronome_swing 1s ease-in-out 0.2s infinite alternate backwards;
+}
+
+@keyframes metronome_swing {
+  from { transform: rotate(calc(var(--swing) * -1)); }
+  to   { transform: rotate(var(--swing)); }
+}
