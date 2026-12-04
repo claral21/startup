@@ -48,7 +48,7 @@ async function getUserSounds(newSoundname, soundfile, currentuser) {
   const query = { user: currentuser };
   const currentsoundlist = await soundsCollection.find(query).toArray();
   for (const soundobject of currentsoundlist) {
-    if (newSoundname == soundobject.soundname) {
+    if (newSoundname === soundobject.soundname) {
         found = true
         return { sounds: currentsoundlist, added: false };;
     }

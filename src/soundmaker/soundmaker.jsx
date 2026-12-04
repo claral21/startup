@@ -1,6 +1,7 @@
 import React from 'react';
 import { MessageDialog } from '../messageDialog';
 import '../app.css';
+import { SoundEvent, SoundNotifier } from './soundNotifier';
 
 export function Soundmaker({user}) {
   const [msg, setMsg] = React.useState('...listening'); // I will use this later for websocket
@@ -17,6 +18,7 @@ export function Soundmaker({user}) {
   const [savedSounds, setSavedSounds] = React.useState([]); // list of { soundname, soundpath } from the database
   const [recording, setRecording] = React.useState(false);     // true while the microphone is recording
   const [recordedBlob, setRecordedBlob] = React.useState(null); // the audio file of a new recording (null if the current sound isn't a new recording)
+  const [events, setEvent] = React.useState([]);
   const sounds = [ // Placeholder for getting the sounds from storage because audio files are big
       { soundname: 'Snap', soundpath: '/Snap.m4a' },
       { soundname: 'Simon4', soundpath: '/button-bottom-left.mp3' },
@@ -34,6 +36,41 @@ export function Soundmaker({user}) {
       { soundname: 'Bam', soundpath: '/bam.m4a' },
       { soundname: 'Rattle', soundpath: '/rattle.m4a' },
     ];
+
+  React.useEffect(() => {
+    SoundNotifier.addHandler(handleSoundEvent);
+
+    return () => {
+      SoundNotifier.removeHandler(handleSoundEvent);
+    };
+  });
+
+  function handleSoundEvent(event) {
+    setEvent([...events, event]);
+  }
+
+// HERE IS WHERE I NEED TO CHANGE STUFF TO ACTUALLY USE THE BROADCASTED EVENT
+  // function createMessageArray() {
+  //   const messageArray = [];
+  //   for (const [i, event] of events.entries()) {
+  //     let message = 'unknown';
+  //     if (event.type === GameEvent.End) {
+  //       message = `scored ${event.value.score}`;
+  //     } else if (event.type === GameEvent.Start) {
+  //       message = `started a new game`;
+  //     } else if (event.type === GameEvent.System) {
+  //       message = event.value.msg;
+  //     }
+
+  //     messageArray.push(
+  //       <div key={i} className='event'>
+  //         <span className={'player-event'}>{event.from.split('@')[0]}</span>
+  //         {message}
+  //       </div>
+  //     );
+  //   }
+  //   return messageArray;
+  // }
 
   React.useEffect(() => { // makes the saved sounds list start where it left off
   async function loadSounds() {
@@ -59,6 +96,7 @@ export function Soundmaker({user}) {
         headers: { 'content-type': recordedBlob.type },
         body: recordedBlob,
       });
+      SoundNotifier.broadcastEvent(user, SoundEvent.Save, soundnameInput);
     } else {
       // a sound that already has a path: just save the name and path
       response = await fetch('/api/sounds', {
@@ -176,7 +214,7 @@ const pickRandom = (list) => list[Math.floor(Math.random() * list.length)];
         Hello {user}! Begin by recording your own sound or selecting a random one!
       </h3>
         <aside className="custom_font">
-             <table>
+             <table id="soundstable">
                 <thead>
         <tr>
             <th>Latest </th>

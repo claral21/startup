@@ -105,7 +105,7 @@ header {
 }
 
 h1 {
-  color: black;
+  color: rgb(192, 146, 46);
 }
 
 h2 {
@@ -152,6 +152,7 @@ table {
     width: max-content;
     border-spacing: 15px 10px;
     border-collapse: separate;
+    background-color: rgb(216, 168, 64);
     
 }
 
@@ -211,7 +212,7 @@ footer {
     bottom: 0;
     width: 100%;
     font-family: 'Original Surfer';
-    color: black;
+    color: rgb(192, 146, 46);
 
 }
 
@@ -359,4 +360,23 @@ button:hover {
 @keyframes metronome_swing {
   from { transform: rotate(calc(var(--swing) * -1)); }
   to   { transform: rotate(var(--swing)); }
+}
+
+/* ---------- Center the metronome on the page ---------- */
+/* The floated table on the right takes up room, so the row of controls + metronome only gets the leftover space.
+   Centering inside that leftover space put the metronome left of the true middle. Instead, give the metronome a
+   fixed width and a left margin that lands its center at 50% of the page. */
+#button_metronome_align {
+  justify-content: flex-start;                  /* was space-around */
+}
+
+#metronome_container2 {
+  flex: none;                                   /* don't stretch to fill the row anymore */
+  width: 300px;                                 /* same as the metronome image width */
+  margin-left: calc(50dvw - 150px - 18dvw);     /* page center, minus half the image (150px), minus the controls column (3dvw margin + 15dvw width) */
+}
+
+header, footer {
+  background-image: url('/wood.png');
+  background-size: 100% 100%;
 }
