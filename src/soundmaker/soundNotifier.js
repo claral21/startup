@@ -29,13 +29,17 @@ class SoundEventNotifier {
       try {
         const event = JSON.parse(await msg.data.text());
         this.receiveEvent(event);
-      } catch {}
+      } catch (error) {
+  console.error('Could not read websocket message:', error);
+}
     };
   }
 
   broadcastEvent(from, type, value) {
     const event = new EventMessage(from, type, value);
-    this.socket.send(JSON.stringify(event));
+    if (this.socket.readyState === WebSocket.OPEN) {   // skip quietly if the connection isn't ready
+      this.socket.send(JSON.stringify(event));
+    }
   }
 
   addHandler(handler) {
@@ -43,16 +47,14 @@ class SoundEventNotifier {
   }
 
   removeHandler(handler) {
-    this.handlers.filter((h) => h !== handler);
+    this.handlers = this.handlers.filter((h) => h !== handler);
   }
 
   receiveEvent(event) {
     this.events.push(event);
 
-    this.events.forEach((e) => {
-      this.handlers.forEach((handler) => {
-        handler(e);
-      });
+    this.handlers.forEach((handler) => {   // only hand the NEW event to the handlers
+      handler(event);
     });
   }
 }
