@@ -124,7 +124,7 @@ For this deliverable I did the following. I checked the box `[x]` and added a de
 
 For this deliverable I did the following. I checked the box `[x]` and added a description for things I completed.
 
-- [ ] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits)
+- [X] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits)
 - [X] **Backend listens for WebSocket connection** - It does this!
 - [X] **Frontend makes WebSocket connection** - This too.
 - [X] **Data sent over WebSocket connection** - Sound data is sent :)
