@@ -80,6 +80,17 @@ apiRouter.get('/sounds', verifyAuth, async (req, res) => {
   res.send(sounds);
 });
 
+// GetRecentSounds: the latest saves from all users, oldest first, for the "MEtronome Makers" table
+apiRouter.get('/sounds/recent', verifyAuth, async (_req, res) => {
+  try {
+    const recent = await DB.getRecentSounds(3);
+    // only send what the table needs (no file paths)
+    res.send(recent.reverse().map((s) => ({ id: s._id.toString(), name: s.user, sound: s.soundname })));
+  } catch (error) {
+    res.status(500).send({ msg: 'Could not load recent sounds' });
+  }
+});
+
 // SubmitSounds // NOT DONE EITHER
 apiRouter.post('/sounds', verifyAuth, async (req, res) => {
   const { soundname, soundpath } = req.body;

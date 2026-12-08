@@ -67,6 +67,11 @@ async function getOnlyUserSounds(currentuser) {
   return currentsoundlist;
 }
 
+// The newest saved sounds from every user (newest first). ObjectIds grow over time, so sorting by _id = sorting by save time.
+function getRecentSounds(limit) {
+  return soundsCollection.find().sort({ _id: -1 }).limit(limit).toArray();
+}
+
 module.exports = {
   getUser,
   getUserByToken,
@@ -76,4 +81,5 @@ module.exports = {
   addSound,
   getUserSounds,
   getOnlyUserSounds,
+  getRecentSounds,
 };

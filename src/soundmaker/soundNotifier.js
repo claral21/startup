@@ -14,24 +14,32 @@ class EventMessage {
 class SoundEventNotifier {
   events = [];
   handlers = [];
+  retryDelay = 1000;   // how long to wait (in milliseconds) before trying to reconnect
 
   constructor() {
+    this.connect();
+  }
+
+  connect() {
     let port = window.location.port;
     const protocol = window.location.protocol === 'http:' ? 'ws' : 'wss';
     this.socket = new WebSocket(`${protocol}://${window.location.hostname}:${port}/ws`);
     this.socket.onopen = (event) => {
+      this.retryDelay = 1000;   // connected, so reset the wait time
       this.receiveEvent(new EventMessage('Startup', SoundEvent.System, { msg: 'connected' }));
     };
     this.socket.onclose = (event) => {
       this.receiveEvent(new EventMessage('Startup', SoundEvent.System, { msg: 'disconnected' }));
+      setTimeout(() => this.connect(), this.retryDelay);        // try again shortly
+      this.retryDelay = Math.min(this.retryDelay * 2, 10000);   // wait longer each time, up to 10 seconds
     };
     this.socket.onmessage = async (msg) => {
       try {
         const event = JSON.parse(await msg.data.text());
         this.receiveEvent(event);
       } catch (error) {
-  console.error('Could not read websocket message:', error);
-}
+        console.error('Could not read websocket message:', error);
+      }
     };
   }
 

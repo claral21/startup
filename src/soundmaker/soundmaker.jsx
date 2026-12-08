@@ -6,10 +6,7 @@ import { SoundEvent, SoundNotifier } from './soundNotifier';
 export function Soundmaker({user}) {
   const [msg, setMsg] = React.useState('...listening'); // I will use this later for websocket
   const [displayError, setDisplayError] = React.useState(null);
-  const [userqueue, setUserqueue] = React.useState([
-  { id: 1, name: 'Sam', sound: 'Snap' },
-  { id: 2, name: 'Jamie', sound: 'Boom' },
-  { id: 3, name: 'Elaina', sound: 'Swish' },]);
+  const [userqueue, setUserqueue] = React.useState([]); // table rows { id, name, sound }: loaded from the database, then updated live
   const [playing, setPlaying] = React.useState(false);
   const [tempo, setTempo] = React.useState(60);   // beats per minute, default 60
   const [soundnameInput, setsoundnameInput] = React.useState(""); // the text in the sound name box
@@ -49,8 +46,25 @@ export function Soundmaker({user}) {
     // (your own saves are added directly in saveSound, so events from yourself are skipped)
     if (event.type === SoundEvent.Save && event.from !== user) {
       updatesoundtable(event.from, event.value);
+    } else if (event.type === SoundEvent.System && event.value?.msg === 'connected') {
+      loadRecentSounds();   // (re)connected: catch up on anything missed while offline
     }
   }
+
+  async function loadRecentSounds() { // the latest saves from all users come from the database
+    try {
+      const response = await fetch('/api/sounds/recent');
+      if (response.ok) {
+        setUserqueue(await response.json());
+      }
+    } catch (error) {
+      console.error('Could not load recent sounds:', error);
+    }
+  }
+
+  React.useEffect(() => { // starts the table with the latest saves instead of an empty list
+    loadRecentSounds();
+  }, []);
 
   React.useEffect(() => { // makes the saved sounds list start where it left off
   async function loadSounds() {
